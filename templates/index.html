@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFID Access Control System</title>
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(220, 53, 69, 0.8);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(220, 53, 69, 1);
+            transform: translateY(-1px);
+        }
+
+        /* Login Form Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            padding: 40px;
+        }
+
+        .login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .login-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .login-form h2 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: left;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #2c3e50;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-granted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-denied {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-blocked {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .api-key-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .api-key-section h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .relay-control {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .relay-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .relay-card h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .relay-control {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                position: static;
+                justify-content: center;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Form -->
+    <div id="loginForm" class="login-container">
+        <div class="login-form">
+            <div class="login-logo">
+                <img src="{{ url_for('static', filename='images/login-logo.png') }}" alt="Login Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🔐';">
+            </div>
+            <h2>RFID Access Control</h2>
+            <p style="color: #6c757d; margin-bottom: 30px;">Please login to continue</p>
+            
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" placeholder="Enter username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" placeholder="Enter password" required>
+            </div>
+            
+            <button class="btn btn-primary" onclick="login()" style="width: 100%;">Login</button>
+            
+            <div id="loginAlert"></div>
+        </div>
+    </div>
+
+    <!-- Main Application (Hidden until login) -->
+    <div id="mainApp" class="container hidden">
+        <div class="header">
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <div class="user-details">
+                    <div class="user-name" id="currentUser">Admin</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="RFID Access Control Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🔐';">
+            </div>
+            <h1>RFID Access Control System</h1>
+            <p>Manage users, monitor access, and control relays</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="showTab('users')">User Management</button>
+            <button class="nav-tab" onclick="showTab('transactions')">Transactions</button>
+            <button class="nav-tab" onclick="showTab('relay')">Relay Control</button>
+            <button class="nav-tab" onclick="showTab('camera')">Camera Services</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2>System Dashboard</h2>
+            <div class="api-key-section">
+                <h3>🔑 API Configuration</h3>
+                <div class="form-group">
+                    <label for="apiKey">API Key:</label>
+                    <input type="password" id="apiKey" placeholder="Enter your API key">
+                </div>
+                <button class="btn btn-primary" onclick="saveApiKey()">Save API Key</button>
+                <button class="btn btn-info" onclick="testConnection()">Test Connection</button>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>System Status:</strong> 
+                <span id="systemStatus">Checking...</span>
+            </div>
+
+            <div class="relay-control">
+                <div class="relay-card">
+                    <h4>🚪 Door 1 (Relay 1)</h4>
+                    <button class="btn btn-success" onclick="controlRelay(1, 'open_hold')">Open Hold</button>
+                    <button class="btn btn-danger" onclick="controlRelay(1, 'close_hold')">Close Hold</button>
+                    <button class="btn btn-info" onclick="controlRelay(1, 'normal_rfid')">Normal Pulse</button>
+                </div>
+                <div class="relay-card">
+                    <h4>🚪 Door 2 (Relay 2)</h4>
+                    <button class="btn btn-success" onclick="controlRelay(2, 'open_hold')">Open Hold</button>
+                    <button class="btn btn-danger" onclick="controlRelay(2, 'close_hold')">Close Hold</button>
+                    <button class="btn btn-info" onclick="controlRelay(2, 'normal_rfid')">Normal Pulse</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Tab -->
+        <div id="users" class="tab-content">
+            <h2>👥 User Management</h2>
+            
+            <div class="form-group">
+                <label for="searchUserId">Search User by ID:</label>
+                <input type="text" id="searchUserId" placeholder="Enter user ID (e.g., EMP001)">
+                <button class="btn btn-primary" onclick="searchUser()">Search</button>
+            </div>
+
+            <div id="searchResults"></div>
+
+            <hr style="margin: 30px 0;">
+
+            <h3>Add New User</h3>
+            <div class="form-group">
+                <label for="newCardNumber">Card Number:</label>
+                <input type="text" id="newCardNumber" placeholder="Enter card number">
+            </div>
+            <div class="form-group">
+                <label for="newUserId">User ID:</label>
+                <input type="text" id="newUserId" placeholder="Enter user ID">
+            </div>
+            <div class="form-group">
+                <label for="newUserName">Name:</label>
+                <input type="text" id="newUserName" placeholder="Enter full name">
+            </div>
+            <div class="form-group">
+                <label for="newUserRefId">Reference ID (Optional):</label>
+                <input type="text" id="newUserRefId" placeholder="Enter reference ID">
+            </div>
+            <button class="btn btn-success" onclick="addUser()">Add User</button>
+        </div>
+
+        <!-- Transactions Tab -->
+        <div id="transactions" class="tab-content">
+            <h2>📊 Recent Transactions</h2>
+            <button class="btn btn-primary" onclick="loadTransactions()">Refresh Transactions</button>
+            <div id="transactionsList">
+                <div class="loading">Loading transactions...</div>
+            </div>
+        </div>
+
+        <!-- Relay Control Tab -->
+        <div id="relay" class="tab-content">
+            <h2>🔧 Relay Control</h2>
+            <p>Control door relays manually. Use with caution!</p>
+            
+            <div class="relay-control">
+                <div class="relay-card">
+                    <h4>🚪 Door 1 (Relay 1)</h4>
+                    <p>Control the first door relay</p>
+                    <button class="btn btn-success" onclick="controlRelay(1, 'open_hold')">🔓 Open Hold</button>
+                    <button class="btn btn-danger" onclick="controlRelay(1, 'close_hold')">🔒 Close Hold</button>
+                    <button class="btn btn-info" onclick="controlRelay(1, 'normal_rfid')">⚡ Normal Pulse</button>
+                </div>
+                <div class="relay-card">
+                    <h4>🚪 Door 2 (Relay 2)</h4>
+                    <p>Control the second door relay</p>
+                    <button class="btn btn-success" onclick="controlRelay(2, 'open_hold')">🔓 Open Hold</button>
+                    <button class="btn btn-danger" onclick="controlRelay(2, 'close_hold')">🔒 Close Hold</button>
+                    <button class="btn btn-info" onclick="controlRelay(2, 'normal_rfid')">⚡ Normal Pulse</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera Services Tab -->
+        <div id="camera" class="tab-content">
+            <h2>📷 Camera Services</h2>
+            <p>Monitor and control camera services for access documentation</p>
+            
+            <div class="api-key-section">
+                <h3>📊 Camera Status</h3>
+                <div id="cameraStatus">
+                    <div class="loading">Loading camera status...</div>
+                </div>
+                <button class="btn btn-primary" onclick="loadCameraStatus()">Refresh Status</button>
+            </div>
+
+            <div class="relay-control">
+                <div class="relay-card">
+                    <h4>📷 Camera 1 (Reader 1)</h4>
+                    <p>Camera for RFID Reader 1 - Automatic capture on valid access</p>
+                    <button class="btn btn-success" onclick="manualCameraCapture('camera_1')">📸 Capture Image</button>
+                    <button class="btn btn-info" onclick="captureAndUpload('camera_1')">☁️ Capture & Upload</button>
+                </div>
+                <div class="relay-card">
+                    <h4>📷 Camera 2 (Reader 2)</h4>
+                    <p>Camera for RFID Reader 2 - Automatic capture on valid access</p>
+                    <button class="btn btn-success" onclick="manualCameraCapture('camera_2')">📸 Capture Image</button>
+                    <button class="btn btn-info" onclick="captureAndUpload('camera_2')">☁️ Capture & Upload</button>
+                </div>
+            </div>
+
+            <div class="api-key-section">
+                <h3>⚙️ Camera Configuration</h3>
+                <div id="cameraConfig">
+                    <div class="loading">Loading camera configuration...</div>
+                </div>
+                <button class="btn btn-primary" onclick="loadCameraConfig()">Refresh Config</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication system
+        const users = {
+            'admin': { password: 'admin123', role: 'Administrator', name: 'System Administrator' },
+            'operator': { password: 'operator123', role: 'Operator', name: 'System Operator' },
+            'viewer': { password: 'viewer123', role: 'Viewer', name: 'System Viewer' }
+        };
+
+        let currentUser = null;
+        let apiKey = localStorage.getItem('rfid_api_key') || '';
+
+        // Check if user is already logged in
+        function checkAuth() {
+            const savedUser = localStorage.getItem('rfid_current_user');
+            if (savedUser && users[savedUser]) {
+                currentUser = savedUser;
+                showMainApp();
+            } else {
+                showLoginForm();
+            }
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const alertDiv = document.getElementById('loginAlert');
+
+            if (!username || !password) {
+                showLoginAlert('Please enter both username and password', 'danger');
+                return;
+            }
+
+            if (users[username] && users[username].password === password) {
+                currentUser = username;
+                localStorage.setItem('rfid_current_user', username);
+                showMainApp();
+                showLoginAlert('Login successful!', 'success');
+            } else {
+                showLoginAlert('Invalid username or password', 'danger');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('rfid_current_user');
+            showLoginForm();
+        }
+
+        function showLoginForm() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            // Update user info
+            if (currentUser && users[currentUser]) {
+                document.getElementById('currentUser').textContent = users[currentUser].name;
+            }
+            
+            // Load API key
+            document.getElementById('apiKey').value = apiKey;
+            
+            // Auto-load data
+            loadTransactions();
+            testConnection();
+        }
+
+        function showLoginAlert(message, type) {
+            const alertDiv = document.getElementById('loginAlert');
+            alertDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Check permissions based on user role
+        function hasPermission(action) {
+            if (!currentUser) return false;
+            
+            const role = users[currentUser].role;
+            
+            switch(action) {
+                case 'view':
+                    return true; // All roles can view
+                case 'edit':
+                    return role === 'Administrator' || role === 'Operator';
+                case 'admin':
+                    return role === 'Administrator';
+                default:
+                    return false;
+            }
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+
+            // Load data for specific tabs
+            if (tabName === 'transactions') {
+                loadTransactions();
+            } else if (tabName === 'camera') {
+                loadCameraStatus();
+                loadCameraConfig();
+            }
+        }
+
+        function saveApiKey() {
+            apiKey = document.getElementById('apiKey').value;
+            localStorage.setItem('rfid_api_key', apiKey);
+            showAlert('API key saved successfully!', 'success');
+        }
+
+        function testConnection() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    let statusText = 'System Online';
+                    let statusClass = 'success';
+                    
+                    if (data.system === 'error') {
+                        statusText = 'System Error';
+                        statusClass = 'danger';
+                    } else {
+                        // Check component status
+                        const components = data.components;
+                        const issues = [];
+                        
+                        if (!components.firebase) issues.push('Firebase');
+                        if (!components.pigpio) issues.push('RFID Readers');
+                        if (!components.internet) issues.push('Internet');
+                        
+                        if (issues.length > 0) {
+                            statusText = `Online (Issues: ${issues.join(', ')})`;
+                            statusClass = 'warning';
+                        }
+                        
+                        // Show cached transactions count
+                        if (data.cached_transactions_count > 0) {
+                            statusText += ` - ${data.cached_transactions_count} cached transactions`;
+                        }
+                    }
+                    
+                    document.getElementById('systemStatus').textContent = statusText;
+                    document.getElementById('systemStatus').className = `alert alert-${statusClass}`;
+                    showAlert('System status checked successfully!', 'success');
+                })
+                .catch(error => {
+                    document.getElementById('systemStatus').textContent = 'Connection Failed';
+                    document.getElementById('systemStatus').className = 'alert alert-danger';
+                    showAlert('Connection failed: ' + error.message, 'danger');
+                });
+        }
+
+        function searchUser() {
+            if (!hasPermission('view')) {
+                showAlert('You do not have permission to view users', 'danger');
+                return;
+            }
+
+            const userId = document.getElementById('searchUserId').value;
+            if (!userId) {
+                showAlert('Please enter a user ID', 'danger');
+                return;
+            }
+
+            fetch(`/search_user?id=${encodeURIComponent(userId)}`)
+                .then(response => response.json())
+                .then(data => {
+                    const resultsDiv = document.getElementById('searchResults');
+                    if (data.status === 'success' && data.users.length > 0) {
+                        let html = '<h3>Search Results:</h3><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Card Number</th><th>Actions</th></tr></thead><tbody>';
+                        data.users.forEach(user => {
+                            const actionButtons = hasPermission('edit') ? 
+                                `<button class="btn btn-warning" onclick="blockUser('${user.card_number}')">Block</button>
+                                 <button class="btn btn-danger" onclick="deleteUser('${user.card_number}')">Delete</button>` :
+                                '<span style="color: #6c757d;">No actions available</span>';
+                            
+                            html += `<tr>
+                                <td>${user.id}</td>
+                                <td>${user.name}</td>
+                                <td>${user.card_number}</td>
+                                <td>${actionButtons}</td>
+                            </tr>`;
+                        });
+                        html += '</tbody></table>';
+                        resultsDiv.innerHTML = html;
+                    } else {
+                        resultsDiv.innerHTML = '<div class="alert alert-info">No users found with that ID.</div>';
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error searching user: ' + error.message, 'danger');
+                });
+        }
+
+        function addUser() {
+            if (!hasPermission('edit')) {
+                showAlert('You do not have permission to add users', 'danger');
+                return;
+            }
+
+            const cardNumber = document.getElementById('newCardNumber').value;
+            const userId = document.getElementById('newUserId').value;
+            const userName = document.getElementById('newUserName').value;
+            const refId = document.getElementById('newUserRefId').value;
+
+            if (!cardNumber || !userId || !userName) {
+                showAlert('Please fill in all required fields', 'danger');
+                return;
+            }
+
+            if (!apiKey) {
+                showAlert('Please set your API key first', 'danger');
+                return;
+            }
+
+            const url = `/add_user?api_key=${encodeURIComponent(apiKey)}&card_number=${encodeURIComponent(cardNumber)}&id=${encodeURIComponent(userId)}&name=${encodeURIComponent(userName)}&ref_id=${encodeURIComponent(refId)}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert('User added successfully!', 'success');
+                        // Clear form
+                        document.getElementById('newCardNumber').value = '';
+                        document.getElementById('newUserId').value = '';
+                        document.getElementById('newUserName').value = '';
+                        document.getElementById('newUserRefId').value = '';
+                    } else {
+                        showAlert('Error: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error adding user: ' + error.message, 'danger');
+                });
+        }
+
+        function blockUser(cardNumber) {
+            if (!hasPermission('edit')) {
+                showAlert('You do not have permission to block users', 'danger');
+                return;
+            }
+
+            if (!apiKey) {
+                showAlert('Please set your API key first', 'danger');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to block this user?')) return;
+
+            fetch(`/block_user?api_key=${encodeURIComponent(apiKey)}&card_number=${encodeURIComponent(cardNumber)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert('User blocked successfully!', 'success');
+                        searchUser(); // Refresh the search results
+                    } else {
+                        showAlert('Error: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error blocking user: ' + error.message, 'danger');
+                });
+        }
+
+        function deleteUser(cardNumber) {
+            if (!hasPermission('admin')) {
+                showAlert('You do not have permission to delete users', 'danger');
+                return;
+            }
+
+            if (!apiKey) {
+                showAlert('Please set your API key first', 'danger');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
+
+            fetch(`/delete_user?api_key=${encodeURIComponent(apiKey)}&card_number=${encodeURIComponent(cardNumber)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert('User deleted successfully!', 'success');
+                        searchUser(); // Refresh the search results
+                    } else {
+                        showAlert('Error: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error deleting user: ' + error.message, 'danger');
+                });
+        }
+
+        function loadTransactions() {
+            if (!hasPermission('view')) {
+                showAlert('You do not have permission to view transactions', 'danger');
+                return;
+            }
+
+            const transactionsList = document.getElementById('transactionsList');
+            transactionsList.innerHTML = '<div class="loading">Loading transactions...</div>';
+
+            fetch('/get_transactions')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        transactionsList.innerHTML = '<div class="alert alert-info">No transactions found.</div>';
+                        return;
+                    }
+
+                    let html = '<table class="table"><thead><tr><th>Card Number</th><th>Name</th><th>Status</th><th>Reader</th><th>Timestamp</th></tr></thead><tbody>';
+                    data.forEach(transaction => {
+                        const timestamp = new Date(transaction.timestamp * 1000).toLocaleString();
+                        const statusClass = transaction.status === 'Access Granted' ? 'status-granted' : 
+                                          transaction.status === 'Blocked' ? 'status-blocked' : 'status-denied';
+                        
+                        html += `<tr>
+                            <td>${transaction.card_number}</td>
+                            <td>${transaction.name}</td>
+                            <td><span class="status-badge ${statusClass}">${transaction.status}</span></td>
+                            <td>Reader ${transaction.reader}</td>
+                            <td><span class="timestamp">${timestamp}</span></td>
+                        </tr>`;
+                    });
+                    html += '</tbody></table>';
+                    transactionsList.innerHTML = html;
+                })
+                .catch(error => {
+                    transactionsList.innerHTML = '<div class="alert alert-danger">Error loading transactions: ' + error.message + '</div>';
+                });
+        }
+
+        function controlRelay(relay, action) {
+            if (!hasPermission('edit')) {
+                showAlert('You do not have permission to control relays', 'danger');
+                return;
+            }
+
+            if (!apiKey) {
+                showAlert('Please set your API key first', 'danger');
+                return;
+            }
+
+            const actionNames = {
+                'open_hold': 'Open Hold',
+                'close_hold': 'Close Hold',
+                'normal_rfid': 'Normal Pulse'
+            };
+
+            if (!confirm(`Are you sure you want to ${actionNames[action].toLowerCase()} for Door ${relay}?`)) return;
+
+            fetch(`/relay?api_key=${encodeURIComponent(apiKey)}&action=${encodeURIComponent(action)}&relay=${relay}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert(`Relay action executed: ${actionNames[action]} for Door ${relay}`, 'success');
+                    } else {
+                        showAlert('Error: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error controlling relay: ' + error.message, 'danger');
+                });
+        }
+
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => {
+                if (!alert.id.includes('systemStatus')) {
+                    alert.remove();
+                }
+            });
+
+            // Create new alert
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = message;
+            
+            // Insert at the top of the current tab content
+            const activeTab = document.querySelector('.tab-content.active');
+            activeTab.insertBefore(alertDiv, activeTab.firstChild);
+
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Handle Enter key in login form
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('loginForm').classList.contains('hidden') === false) {
+                login();
+            }
+        });
+
+        // Camera Service Functions
+        function loadCameraStatus() {
+            if (!hasPermission('view')) {
+                showAlert('You do not have permission to view camera status', 'danger');
+                return;
+            }
+
+            const statusDiv = document.getElementById('cameraStatus');
+            statusDiv.innerHTML = '<div class="loading">Loading camera status...</div>';
+
+            fetch('/api/camera/status')
+                .then(response => response.json())
+                .then(data => {
+                    let statusHtml = '<div class="alert alert-info">';
+                    statusHtml += '<strong>Camera Service Status:</strong><br>';
+                    statusHtml += `Service Available: ${data.camera_service_available ? '✅ Yes' : '❌ No'}<br>`;
+                    statusHtml += `Internet Connection: ${data.internet_available ? '✅ Connected' : '❌ Disconnected'}<br>`;
+                    if (data.camera_service_available) {
+                        statusHtml += `Camera Connection: ${data.camera_connection ? '✅ Connected' : '❌ Disconnected'}<br>`;
+                    }
+                    statusHtml += `S3 API: ${data.s3_api_url ? '✅ Configured' : '❌ Not Configured'}<br>`;
+                    statusHtml += '</div>';
+                    
+                    statusHtml += '<div class="alert alert-info">';
+                    statusHtml += '<strong>RTSP Cameras:</strong><br>';
+                    for (const [cameraId, url] of Object.entries(data.rtsp_cameras)) {
+                        statusHtml += `${cameraId}: ${url ? '✅ Configured' : '❌ Not Configured'}<br>`;
+                    }
+                    statusHtml += '</div>';
+                    
+                    statusDiv.innerHTML = statusHtml;
+                })
+                .catch(error => {
+                    statusDiv.innerHTML = '<div class="alert alert-danger">Error loading camera status: ' + error.message + '</div>';
+                });
+        }
+
+        function loadCameraConfig() {
+            if (!hasPermission('view')) {
+                showAlert('You do not have permission to view camera configuration', 'danger');
+                return;
+            }
+
+            const configDiv = document.getElementById('cameraConfig');
+            configDiv.innerHTML = '<div class="loading">Loading camera configuration...</div>';
+
+            fetch('/api/camera/config')
+                .then(response => response.json())
+                .then(data => {
+                    let configHtml = '<div class="alert alert-info">';
+                    configHtml += '<strong>Camera Configuration:</strong><br>';
+                    configHtml += `Service Available: ${data.camera_service_available ? '✅ Yes' : '❌ No'}<br>`;
+                    configHtml += `S3 API URL: ${data.s3_api_url || 'Not configured'}<br>`;
+                    configHtml += '</div>';
+                    
+                    configHtml += '<div class="alert alert-info">';
+                    configHtml += '<strong>RTSP Camera URLs:</strong><br>';
+                    for (const [cameraId, url] of Object.entries(data.rtsp_cameras)) {
+                        configHtml += `<strong>${cameraId}:</strong><br>`;
+                        configHtml += `<small>${url || 'Not configured'}</small><br><br>`;
+                    }
+                    configHtml += '</div>';
+                    
+                    configDiv.innerHTML = configHtml;
+                })
+                .catch(error => {
+                    configDiv.innerHTML = '<div class="alert alert-danger">Error loading camera configuration: ' + error.message + '</div>';
+                });
+        }
+
+        function manualCameraCapture(cameraId) {
+            if (!hasPermission('edit')) {
+                showAlert('You do not have permission to capture images', 'danger');
+                return;
+            }
+
+            if (!apiKey) {
+                showAlert('Please set your API key first', 'danger');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to capture an image from ${cameraId}?`)) return;
+
+            fetch(`/api/camera/capture/${cameraId}?api_key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert(`Image captured successfully from ${cameraId}: ${data.filepath}`, 'success');
+                    } else {
+                        showAlert('Error: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error capturing image: ' + error.message, 'danger');
+                });
+        }
+
+        function captureAndUpload(cameraId) {
+            if (!hasPermission('edit')) {
+                showAlert('You do not have permission to capture and upload images', 'danger');
+                return;
+            }
+
+            if (!apiKey) {
+                showAlert('Please set your API key first', 'danger');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to capture and upload an image from ${cameraId}?`)) return;
+
+            fetch(`/api/camera/capture-and-upload/${cameraId}?api_key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    filename: `manual_${cameraId}_${Date.now()}`
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showAlert(`Image captured and uploaded successfully from ${cameraId}: ${data.location}`, 'success');
+                    } else {
+                        showAlert('Error: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error capturing and uploading image: ' + error.message, 'danger');
+                });
+        }
+
+        // Initialize authentication
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

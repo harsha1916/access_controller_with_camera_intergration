@@ -1,0 +1,32 @@
+LOGO FILES PLACEMENT GUIDE
+==========================
+
+Place your logo files in this directory:
+
+1. MAIN LOGO (for header):
+   - File: logo.png (or logo.jpg, logo.svg)
+   - Recommended size: 80x80 pixels
+   - Format: PNG, JPG, or SVG (SVG recommended for best quality)
+
+2. LOGIN LOGO (for login page):
+   - File: login-logo.png (or login-logo.jpg, login-logo.svg)
+   - Recommended size: 100x100 pixels
+   - Format: PNG, JPG, or SVG (SVG recommended for best quality)
+
+3. FAVICON (browser tab icon):
+   - File: favicon.ico (or favicon.png)
+   - Recommended size: 32x32 pixels
+   - Format: ICO or PNG
+
+RECOMMENDED LOGO SPECIFICATIONS:
+- Format: SVG (vector) for best quality at all sizes
+- Background: Transparent or white background
+- Colors: Should work well on dark backgrounds
+- Style: Professional, clean, and recognizable
+
+EXAMPLE FILE NAMES:
+- logo.svg
+- login-logo.svg
+- favicon.ico
+
+After placing your logo files here, the web interface will automatically use them instead of the emoji logos.

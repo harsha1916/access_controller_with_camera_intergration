@@ -1,0 +1,27 @@
+[Unit]
+Description=RFID Access Control System
+After=network.target pigpiod.service
+Wants=network.target pigpiod.service
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/uhf_rfid_ip
+Environment=PATH=/home/pi/uhf_rfid_ip/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/pi/uhf_rfid_ip/venv/bin/python /home/pi/uhf_rfid_ip/ip_based_access.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rfid-access-control
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/home/pi/uhf_rfid_ip
+
+[Install]
+WantedBy=multi-user.target

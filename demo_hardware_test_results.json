@@ -1,0 +1,134 @@
+[
+  {
+    "test": "No Internet - Initial Check",
+    "status": "PASS",
+    "message": "System accessible",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "No Internet - Web Interface",
+    "status": "PASS",
+    "message": "Web interface accessible offline",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "No Internet - User Search",
+    "status": "PASS",
+    "message": "User search works offline",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "No Internet - Add User",
+    "status": "PASS",
+    "message": "User added successfully offline",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "No Internet - Recovery",
+    "status": "PASS",
+    "message": "System recovered after reconnection",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Pigpio Failure - Initial State",
+    "status": "INFO",
+    "message": "Pigpiod is running",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Pigpio Failure - System Status",
+    "status": "PASS",
+    "message": "System correctly reports pigpio failure",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Pigpio Failure - Web Interface",
+    "status": "PASS",
+    "message": "Web interface accessible",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Pigpio Failure - Relay Control",
+    "status": "PASS",
+    "message": "Relay control responds (may log warnings)",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Pigpio Failure - Recovery",
+    "status": "PASS",
+    "message": "System recovered after pigpiod restart",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Firebase Failure - Initial State",
+    "status": "INFO",
+    "message": "Firebase is available",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Firebase Failure - Web Interface",
+    "status": "PASS",
+    "message": "Web interface accessible",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Firebase Failure - User Search",
+    "status": "PASS",
+    "message": "User search works with local data",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Firebase Failure - Add User",
+    "status": "PASS",
+    "message": "User added to local storage",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Firebase Failure - Transactions",
+    "status": "PASS",
+    "message": "Transaction handling works locally",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "Firebase Failure - Recovery",
+    "status": "PASS",
+    "message": "Firebase connection restored",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "GPIO Failure - Initial Check",
+    "status": "PASS",
+    "message": "System accessible",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "GPIO Failure - Relay Control",
+    "status": "PASS",
+    "message": "Relay control responds correctly",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "GPIO Failure - Web Interface",
+    "status": "PASS",
+    "message": "Web interface accessible",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "GPIO Failure - User Management",
+    "status": "PASS",
+    "message": "User management works",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "System Stress - Concurrent Requests",
+    "status": "PASS",
+    "message": "10/10 requests successful",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  },
+  {
+    "test": "System Stress - Sequential Requests",
+    "status": "PASS",
+    "message": "20/20 requests successful",
+    "timestamp": "2025-08-25T16:07:16.220598"
+  }
+]
