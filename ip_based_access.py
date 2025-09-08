@@ -7,6 +7,7 @@ import RPi.GPIO as GPIO
 import firebase_admin
 from firebase_admin import credentials, firestore
 from flask import Flask, request, render_template, jsonify
+from flask import send_file
 import requests
 import logging
 import os
@@ -509,6 +510,47 @@ def get_camera_config():
         })
     except Exception as e:
         return jsonify({"status": "error", "message": f"Error getting camera config: {str(e)}"}), 500
+
+
+@app.route("/api/camera/images")
+def list_captured_images():
+    """List locally captured images (for dashboard gallery)."""
+    try:
+        images_dir = os.path.join(os.getcwd(), "images")
+        if not os.path.exists(images_dir):
+            return jsonify({"images": []})
+
+        files = []
+        for name in os.listdir(images_dir):
+            if name.lower().endswith((".jpg", ".jpeg", ".png")):
+                path = os.path.join(images_dir, name)
+                try:
+                    stat = os.stat(path)
+                    files.append({
+                        "filename": name,
+                        "size": stat.st_size,
+                        "timestamp": int(stat.st_mtime)
+                    })
+                except Exception:
+                    continue
+
+        files.sort(key=lambda x: x["timestamp"], reverse=True)
+        return jsonify({"images": files[:50]})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.route("/api/camera/images/<filename>")
+def serve_captured_image(filename):
+    """Serve a local image file."""
+    try:
+        images_dir = os.path.join(os.getcwd(), "images")
+        path = os.path.join(images_dir, filename)
+        if not os.path.exists(path):
+            return jsonify({"status": "error", "message": "Image not found"}), 404
+        return send_file(path)
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 
 # Block User API

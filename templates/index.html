@@ -606,6 +606,14 @@
                 </div>
                 <button class="btn btn-primary" onclick="loadCameraConfig()">Refresh Config</button>
             </div>
+
+            <div class="api-key-section">
+                <h3>🖼️ Recent Captures</h3>
+                <div id="cameraGallery" class="image-gallery">
+                    <div class="loading">Loading images...</div>
+                </div>
+                <button class="btn btn-info" onclick="loadCameraGallery()">Refresh Gallery</button>
+            </div>
         </div>
     </div>
 
@@ -726,6 +734,7 @@
             } else if (tabName === 'camera') {
                 loadCameraStatus();
                 loadCameraConfig();
+                loadCameraGallery();
             }
         }
 
@@ -1152,6 +1161,43 @@
                 })
                 .catch(error => {
                     showAlert('Error capturing and uploading image: ' + error.message, 'danger');
+                });
+        }
+
+        function loadCameraGallery() {
+            if (!hasPermission('view')) {
+                showAlert('You do not have permission to view images', 'danger');
+                return;
+            }
+
+            const gallery = document.getElementById('cameraGallery');
+            gallery.innerHTML = '<div class="loading">Loading images...</div>';
+
+            fetch('/api/camera/images')
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.images || data.images.length === 0) {
+                        gallery.innerHTML = '<div class="alert alert-info">No images found.</div>';
+                        return;
+                    }
+
+                    let html = '<div style="display:flex;flex-wrap:wrap;gap:10px;">';
+                    data.images.forEach(img => {
+                        const url = `/api/camera/images/${encodeURIComponent(img.filename)}`;
+                        const ts = new Date(img.timestamp * 1000).toLocaleString();
+                        html += `
+                            <div style="border:1px solid #dee2e6;border-radius:6px;padding:8px;width:180px;">
+                                <img src="${url}" class="image-thumbnail" alt="${img.filename}" />
+                                <div style="margin-top:6px;font-size:12px;color:#6c757d;">${img.filename}</div>
+                                <div class="timestamp">${ts}</div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    gallery.innerHTML = html;
+                })
+                .catch(err => {
+                    gallery.innerHTML = '<div class="alert alert-danger">Error loading images: ' + err.message + '</div>';
                 });
         }
 
